@@ -1,0 +1,598 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Wallet, 
+  TrendingUp, 
+  PieChart, 
+  DollarSign, 
+  ArrowUpCircle, 
+  ArrowDownCircle, 
+  Lightbulb, 
+  Target, 
+  Briefcase, 
+  AlertTriangle,
+  Plus,
+  Trash2,
+  ChevronRight,
+  Activity,
+  RefreshCcw,
+  Globe,
+  Settings,
+  Save,
+  X,
+  Percent,
+  Download,
+  BarChart3
+} from 'lucide-react';
+
+// --- Componentes UI Base ---
+
+const Card = ({ children, className = "" }) => (
+  <div className={`bg-white rounded-xl shadow-sm border border-slate-100 p-5 ${className}`}>
+    {children}
+  </div>
+);
+
+const Button = ({ children, onClick, variant = "primary", className = "", disabled = false }) => {
+  const baseStyle = "px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2";
+  const variants = {
+    primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-200",
+    secondary: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
+    danger: "bg-red-50 text-red-600 hover:bg-red-100",
+    success: "bg-emerald-600 text-white hover:bg-emerald-700"
+  };
+  
+  return (
+    <button 
+      onClick={onClick} 
+      disabled={disabled}
+      className={`${baseStyle} ${variants[variant]} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+    >
+      {children}
+    </button>
+  );
+};
+
+// --- Componente Separado para Inversiones ---
+const InvestmentsView = () => {
+  const [initialCapital, setInitialCapital] = useState(500);
+  const [monthlyContribution, setMonthlyContribution] = useState(100);
+  const [years, setYears] = useState(5);
+  const [rate, setRate] = useState(8);
+
+  const futureValue = useMemo(() => {
+    let total = initialCapital;
+    for (let i = 0; i < years * 12; i++) {
+      total = total * (1 + (rate / 100) / 12) + monthlyContribution;
+    }
+    return total;
+  }, [initialCapital, monthlyContribution, years, rate]);
+
+  const totalInvested = initialCapital + (monthlyContribution * 12 * years);
+  const interestEarned = futureValue - totalInvested;
+
+  const opportunities = [
+    { title: "S&P 500 (Vía Broker)", risk: "Medio", return: "8-10%", desc: "Acceso al mercado de EE.UU. (Interactive Brokers, Hapi). Inversión pasiva ideal." },
+    { title: "Bolsa de Caracas (BVC)", risk: "Alto", return: "Variable", desc: "Acciones locales (Ron Santa Teresa, Mercantil). Cobertura vs inflación, pero ilíquido." },
+    { title: "USDT / Stablecoins", risk: "Bajo", return: "2-5% (Staking)", desc: "Ahorro en Binance/Reserve. Protección inmediata contra el Bolívar." },
+    { title: "Mercancía / Reventa", risk: "Medio", return: "20-40%", desc: "Compra de productos no perecederos para reventa. Alta rotación para ganar al diferencial." },
+  ];
+
+  return (
+    <div className="space-y-8 animate-in fade-in">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="bg-slate-900 text-white border-slate-800">
+          <h3 className="text-xl font-bold mb-6 text-indigo-400 flex items-center gap-2">
+            <Target className="w-6 h-6" />
+            Simulador de Crecimiento (USD)
+          </h3>
+          <div className="space-y-5">
+            <div>
+              <label className="block text-sm text-slate-400 mb-1">Capital Inicial ($)</label>
+              <input type="range" min="0" max="5000" step="50" value={initialCapital} onChange={(e) => setInitialCapital(Number(e.target.value))} className="w-full accent-indigo-500" />
+              <div className="flex justify-between text-sm font-mono">
+                <span>$0</span>
+                <span className="text-indigo-400">${initialCapital}</span>
+                <span>$5k</span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm text-slate-400 mb-1">Aporte Mensual ($)</label>
+              <input type="range" min="0" max="1000" step="10" value={monthlyContribution} onChange={(e) => setMonthlyContribution(Number(e.target.value))} className="w-full accent-indigo-500" />
+              <div className="flex justify-between text-sm font-mono">
+                <span>$0</span>
+                <span className="text-indigo-400">${monthlyContribution}</span>
+                <span>$1k</span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm text-slate-400 mb-1">Tiempo (Años)</label>
+              <input type="range" min="1" max="30" step="1" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full accent-indigo-500" />
+              <div className="flex justify-between text-sm font-mono">
+                <span>1 año</span>
+                <span className="text-indigo-400">{years} años</span>
+                <span>30 años</span>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col justify-center items-center text-center p-8 bg-gradient-to-b from-indigo-50 to-white">
+          <h4 className="text-slate-500 font-medium mb-2">Proyección en {years} años:</h4>
+          <div className="text-5xl font-bold text-indigo-600 mb-2">${Math.round(futureValue).toLocaleString()}</div>
+          <p className="text-sm text-slate-500 mb-6">
+            El interés compuesto es tu mejor aliado contra la inflación.
+          </p>
+          <div className="w-full bg-slate-200 h-4 rounded-full overflow-hidden flex">
+            <div className="bg-slate-400 h-full" style={{ width: `${(totalInvested/futureValue)*100}%` }} title="Tu dinero"></div>
+            <div className="bg-emerald-500 h-full" style={{ width: `${(interestEarned/futureValue)*100}%` }} title="Ganancia"></div>
+          </div>
+          <div className="flex gap-4 mt-2 text-xs">
+            <div className="flex items-center gap-1"><div className="w-3 h-3 bg-slate-400 rounded-full"></div> Tu Aporte</div>
+            <div className="flex items-center gap-1"><div className="w-3 h-3 bg-emerald-500 rounded-full"></div> Ganancia</div>
+          </div>
+        </Card>
+      </div>
+
+      <div>
+        <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+          <Briefcase className="w-6 h-6 text-indigo-600" />
+          Oportunidades en Venezuela
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {opportunities.map((op, idx) => (
+            <Card key={idx} className="hover:border-indigo-300 transition-colors cursor-pointer group">
+              <div className="flex justify-between items-start mb-2">
+                <h4 className="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">{op.title}</h4>
+                <span className={`text-xs px-2 py-1 rounded font-medium ${
+                  op.risk === 'Bajo' ? 'bg-emerald-100 text-emerald-700' : 
+                  op.risk === 'Medio' ? 'bg-yellow-100 text-yellow-700' : 
+                  'bg-red-100 text-red-700'
+                }`}>{op.risk}</span>
+              </div>
+              <p className="text-xs text-slate-500 mb-3 min-h-[40px]">{op.desc}</p>
+              <div className="pt-3 border-t border-slate-100">
+                <p className="text-xs text-slate-400">Retorno Estimado</p>
+                <p className="font-mono font-bold text-slate-700">{op.return}</p>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- Lógica Principal ---
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [showSettings, setShowSettings] = useState(false);
+  
+  // --- PERSISTENCIA DE DATOS ---
+  // Cargamos del localStorage si existe, si no, usamos valores por defecto
+  const [exchangeRates, setExchangeRates] = useState(() => {
+    const saved = localStorage.getItem('exchangeRates');
+    return saved ? JSON.parse(saved) : { bcv: 36.5, parallel: 39.2 };
+  });
+  
+  const [monthlySalary, setMonthlySalary] = useState(() => {
+    const saved = localStorage.getItem('monthlySalary');
+    return saved ? Number(saved) : 400;
+  });
+
+  const [transactions, setTransactions] = useState(() => {
+    const saved = localStorage.getItem('transactions');
+    return saved ? JSON.parse(saved) : [
+      { id: 1, description: 'Sueldo Mensual', amount: 400, type: 'income', date: '2023-10-01', category: 'Salario', currency: 'USD' },
+      { id: 2, description: 'Alquiler', amount: 150, type: 'expense', date: '2023-10-02', category: 'Vivienda', currency: 'USD' },
+    ];
+  });
+
+  // Guardar cambios automáticamente
+  useEffect(() => { localStorage.setItem('exchangeRates', JSON.stringify(exchangeRates)); }, [exchangeRates]);
+  useEffect(() => { localStorage.setItem('monthlySalary', monthlySalary.toString()); }, [monthlySalary]);
+  useEffect(() => { localStorage.setItem('transactions', JSON.stringify(transactions)); }, [transactions]);
+
+  // Estados formulario
+  const [amount, setAmount] = useState('');
+  const [description, setDescription] = useState('');
+  const [type, setType] = useState('expense');
+  const [category, setCategory] = useState('General');
+
+  // Cálculos
+  const totalIncome = transactions.filter(t => t.type === 'income').reduce((acc, curr) => acc + curr.amount, 0);
+  const totalExpense = transactions.filter(t => t.type === 'expense').reduce((acc, curr) => acc + curr.amount, 0);
+  const balance = totalIncome - totalExpense;
+  const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpense) / totalIncome) * 100 : 0;
+  const incomeProgress = Math.min((totalIncome / (monthlySalary || 1)) * 100, 100);
+
+  // Agrupar gastos por categoría para gráficos
+  const expensesByCategory = useMemo(() => {
+    const expenses = transactions.filter(t => t.type === 'expense');
+    const grouped = {};
+    expenses.forEach(t => {
+      grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+    });
+    return Object.entries(grouped).sort((a, b) => b[1] - a[1]); // Ordenar de mayor a menor
+  }, [transactions]);
+
+  // Manejadores
+  const addTransaction = (e) => {
+    e.preventDefault();
+    if (!amount || !description) return;
+    
+    const newTransaction = {
+      id: Date.now(),
+      description,
+      amount: parseFloat(amount),
+      type,
+      category,
+      date: new Date().toISOString().split('T')[0],
+      currency: 'USD'
+    };
+    
+    setTransactions([newTransaction, ...transactions]);
+    setAmount('');
+    setDescription('');
+  };
+
+  const deleteTransaction = (id) => {
+    if(window.confirm("¿Seguro que quieres borrar esta transacción?")) {
+      setTransactions(transactions.filter(t => t.id !== id));
+    }
+  };
+  
+  const quickAddSalary = () => {
+    const newTransaction = {
+      id: Date.now(),
+      description: 'Ingreso Recurrente (Salario)',
+      amount: parseFloat(monthlySalary),
+      type: 'income',
+      category: 'Salario',
+      date: new Date().toISOString().split('T')[0],
+      currency: 'USD'
+    };
+    setTransactions([newTransaction, ...transactions]);
+    alert("¡Salario registrado exitosamente!");
+    setShowSettings(false);
+  };
+
+  const exportData = () => {
+    const headers = "Fecha,Descripción,Tipo,Categoría,Monto (USD)\n";
+    const csvContent = transactions.map(t => 
+      `${t.date},"${t.description}",${t.type},${t.category},${t.amount}`
+    ).join("\n");
+    
+    const blob = new Blob([headers + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "mis_finanzas.csv");
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const resetData = () => {
+    if(window.confirm("¿⚠️ Estás seguro? Esto borrará todos tus datos y no se pueden recuperar.")) {
+      localStorage.clear();
+      window.location.reload();
+    }
+  };
+
+  // --- Modales ---
+  const renderSettingsModal = () => (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
+      <Card className="w-full max-w-md relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-indigo-600"></div>
+        <button 
+          onClick={() => setShowSettings(false)}
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 hover:bg-slate-100 rounded-full transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+        
+        <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+          <Settings className="w-6 h-6 text-indigo-600" />
+          Configuración
+        </h2>
+
+        <div className="space-y-6">
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+              <RefreshCcw className="w-4 h-4 text-indigo-500" />
+              Tasas de Cambio (Bs/$)
+            </h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">Tasa BCV</label>
+                <input type="number" value={exchangeRates.bcv} onChange={(e) => setExchangeRates({...exchangeRates, bcv: Number(e.target.value)})} className="w-full px-2 py-2 border border-slate-200 rounded-lg" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">Paralelo</label>
+                <input type="number" value={exchangeRates.parallel} onChange={(e) => setExchangeRates({...exchangeRates, parallel: Number(e.target.value)})} className="w-full px-2 py-2 border border-slate-200 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-emerald-500" />
+              Ingreso Mensual Base (USD)
+            </h3>
+            <input type="number" value={monthlySalary} onChange={(e) => setMonthlySalary(Number(e.target.value))} className="w-full px-3 py-2 border border-slate-200 rounded-lg mb-3" />
+            <Button onClick={quickAddSalary} variant="secondary" className="w-full text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50">
+              <Plus className="w-4 h-4" /> Registrar Cobro Ahora
+            </Button>
+          </div>
+
+          <div className="border-t border-slate-100 pt-4 mt-4">
+            <h3 className="text-sm font-bold text-slate-700 mb-3">Zona de Datos</h3>
+            <div className="flex gap-2">
+               <Button onClick={exportData} variant="secondary" className="flex-1 text-xs">
+                <Download className="w-4 h-4" /> Exportar CSV
+              </Button>
+              <Button onClick={resetData} variant="danger" className="flex-1 text-xs bg-red-50 text-red-600 hover:bg-red-100 border-red-100">
+                <Trash2 className="w-4 h-4" /> Borrar Todo
+              </Button>
+            </div>
+          </div>
+
+          <Button onClick={() => setShowSettings(false)} className="w-full shadow-lg shadow-indigo-100">
+            <Save className="w-4 h-4" /> Guardar y Cerrar
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+
+  // --- Vistas ---
+  const renderDashboard = () => (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      
+      {/* Ticker Tasas */}
+      <div className="bg-slate-800 text-white rounded-xl p-1 pl-4 flex justify-between items-center text-sm shadow-md overflow-hidden relative">
+        <div className="flex items-center gap-2 z-10">
+          <Globe className="w-4 h-4 text-indigo-400" />
+          <span className="font-semibold text-indigo-200 hidden sm:inline">Tasas:</span>
+        </div>
+        <div className="flex gap-4 md:gap-8 whitespace-nowrap z-10 overflow-x-auto px-4 py-2 scrollbar-hide">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2">
+            <span className="text-xs text-slate-400">BCV</span>
+            <span className="font-mono font-bold text-lg">{exchangeRates.bcv}</span>
+          </div>
+          <div className="w-px h-8 bg-slate-700 hidden sm:block"></div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2">
+            <span className="text-xs text-slate-400">Paralelo</span>
+            <span className="font-mono font-bold text-lg text-yellow-400">{exchangeRates.parallel}</span>
+          </div>
+        </div>
+        <button onClick={() => setShowSettings(true)} className="bg-indigo-600 hover:bg-indigo-500 text-white p-3 h-full transition-colors flex items-center justify-center z-20">
+          <Settings className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-gradient-to-br from-indigo-600 to-purple-700 text-white border-none relative overflow-hidden">
+          <div className="absolute right-0 top-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10"></div>
+          <div className="flex justify-between items-start relative z-10">
+            <div>
+              <p className="text-indigo-100 font-medium text-sm">Balance Total</p>
+              <h2 className="text-3xl md:text-4xl font-bold mt-2 tracking-tight">${balance.toLocaleString()}</h2>
+              <div className="mt-2 inline-block bg-black/20 rounded-lg px-2 py-1">
+                <p className="text-xs text-indigo-100 font-mono">≈ {(balance * exchangeRates.bcv).toLocaleString('es-VE', { maximumFractionDigits: 0 })} Bs</p>
+              </div>
+            </div>
+            <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm"><Wallet className="w-6 h-6 text-white" /></div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between mb-2">
+             <div className="flex items-center gap-2">
+                <ArrowUpCircle className="w-5 h-5 text-emerald-600" />
+                <span className="text-slate-500 font-medium">Ingresos</span>
+             </div>
+             <span className="text-xs text-slate-400">Meta: ${monthlySalary}</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800">${totalIncome.toLocaleString()}</p>
+          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
+            <div className={`h-full rounded-full ${incomeProgress >= 100 ? 'bg-emerald-500' : 'bg-emerald-400'}`} style={{ width: `${incomeProgress}%` }}></div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center gap-2 mb-2">
+            <ArrowDownCircle className="w-5 h-5 text-red-600" />
+            <span className="text-slate-500 font-medium">Gastos</span>
+          </div>
+          <p className="text-2xl font-bold text-slate-800">${totalExpense.toLocaleString()}</p>
+          <div className="mt-3 flex items-center gap-2 text-xs text-red-600 bg-red-50 p-1 rounded">
+             <AlertTriangle className="w-3 h-3" />
+             <span>{Math.round((totalExpense / (totalIncome || 1)) * 100)}% de los ingresos</span>
+          </div>
+        </Card>
+      </div>
+
+      {/* Análisis Gráfico de Gastos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-4">
+           <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-indigo-600" />
+            ¿A dónde se va tu dinero?
+          </h3>
+          <Card>
+             {expensesByCategory.length > 0 ? (
+               <div className="space-y-3">
+                 {expensesByCategory.map(([cat, amount]) => (
+                   <div key={cat}>
+                     <div className="flex justify-between text-sm mb-1">
+                       <span className="font-medium text-slate-700">{cat}</span>
+                       <span className="text-slate-500">${amount} ({Math.round((amount/totalExpense)*100)}%)</span>
+                     </div>
+                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                       <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${(amount/totalExpense)*100}%` }}></div>
+                     </div>
+                   </div>
+                 ))}
+               </div>
+             ) : (
+               <p className="text-center text-slate-400 py-4">No hay gastos registrados aún.</p>
+             )}
+          </Card>
+        </div>
+
+        {/* Movimientos Recientes */}
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <Activity className="w-5 h-5 text-indigo-600" />
+              Últimos Movimientos
+            </h3>
+            <Button onClick={quickAddSalary} variant="secondary" className="py-1 px-2 text-xs h-auto"><Plus className="w-3 h-3" /> Cobrar</Button>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+            {transactions.slice(0, 4).map(t => (
+              <div key={t.id} className="flex justify-between items-center p-4 border-b border-slate-50 last:border-0 hover:bg-slate-50">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${t.type === 'income' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                    {t.type === 'income' ? <ArrowUpCircle size={16} /> : <ArrowDownCircle size={16} />}
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm text-slate-800">{t.description}</p>
+                    <p className="text-[10px] text-slate-400">{t.date} • {t.category}</p>
+                  </div>
+                </div>
+                <span className={`font-bold text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
+                  {t.type === 'income' ? '+' : '-'}${t.amount}
+                </span>
+              </div>
+            ))}
+            <button onClick={() => setActiveTab('transactions')} className="w-full py-3 text-center text-xs text-indigo-600 font-medium hover:bg-indigo-50">Ver todo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderTransactions = () => (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in slide-in-from-right duration-300">
+      <div className="lg:col-span-1">
+        <Card className="sticky top-6">
+          <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><Plus className="w-5 h-5" /> Nueva Transacción</h3>
+          <form onSubmit={addTransaction} className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setType('income')} className={`py-2 text-sm rounded-lg font-medium ${type === 'income' ? 'bg-emerald-100 text-emerald-700 border-2 border-emerald-200' : 'bg-slate-50'}`}>Ingreso</button>
+              <button type="button" onClick={() => setType('expense')} className={`py-2 text-sm rounded-lg font-medium ${type === 'expense' ? 'bg-red-100 text-red-700 border-2 border-red-200' : 'bg-slate-50'}`}>Gasto</button>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-500 mb-1">Monto (USD)</label>
+              <input type="number" required className="w-full px-3 py-2 border border-slate-200 rounded-lg" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-500 mb-1">Descripción</label>
+              <input type="text" required className="w-full px-3 py-2 border border-slate-200 rounded-lg" placeholder="Ej. Mercado" value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-500 mb-1">Categoría</label>
+              <select className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option>General</option><option>Vivienda</option><option>Comida</option><option>Transporte</option><option>Salud</option><option>Cambio Divisas</option><option>Salario</option><option>Remesas</option>
+              </select>
+            </div>
+            <Button className="w-full mt-2">Agregar</Button>
+          </form>
+        </Card>
+      </div>
+      <div className="lg:col-span-2 space-y-3">
+        {transactions.map(t => (
+          <Card key={t.id} className="flex justify-between items-center p-4 hover:shadow-md">
+            <div className="flex items-center gap-4">
+              <div className={`p-2 rounded-full ${t.type === 'income' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
+                {t.type === 'income' ? <ArrowUpCircle className="w-5 h-5" /> : <ArrowDownCircle className="w-5 h-5" />}
+              </div>
+              <div>
+                <p className="font-semibold text-slate-800">{t.description}</p>
+                <p className="text-xs text-slate-500">{t.date} • {t.category}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className={`font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-slate-700'}`}>
+                {t.type === 'income' ? '+' : '-'}${t.amount}
+              </span>
+              <button onClick={() => deleteTransaction(t.id)} className="text-slate-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderAdvisor = () => (
+    <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in">
+       <Card className="bg-indigo-600 text-white border-none text-center p-8">
+         <Lightbulb className="w-12 h-12 mx-auto mb-4 text-yellow-300" />
+         <h2 className="text-2xl font-bold mb-2">Consejos Inteligentes</h2>
+         <p className="text-indigo-100">Basados en tus {transactions.length} movimientos registrados.</p>
+       </Card>
+       
+       {balance < 0 && (
+         <Card className="border-l-4 border-red-500 flex gap-4">
+           <AlertTriangle className="w-6 h-6 text-red-500 shrink-0" />
+           <div><h3 className="font-bold text-red-700">Déficit Crítico</h3><p className="text-sm text-slate-600">Estás gastando más de lo que ganas. Detén gastos hormiga inmediatamente.</p></div>
+         </Card>
+       )}
+       
+       {savingsRate > 0 && savingsRate < 20 && (
+         <Card className="border-l-4 border-yellow-500 flex gap-4">
+           <Target className="w-6 h-6 text-yellow-500 shrink-0" />
+           <div><h3 className="font-bold text-yellow-700">Aumenta tu Ahorro</h3><p className="text-sm text-slate-600">Tu tasa de ahorro es {savingsRate.toFixed(0)}%. Intenta llegar al 20% reduciendo gastos variables.</p></div>
+         </Card>
+       )}
+
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+         <Card><h4 className="font-bold text-indigo-600 mb-2">Regla del Dólar</h4><p className="text-sm text-slate-600">En Venezuela, si te sobran Bolívares al final del día, has perdido dinero. Compra USD o productos.</p></Card>
+         <Card><h4 className="font-bold text-indigo-600 mb-2">Fondo de Emergencia</h4><p className="text-sm text-slate-600">Mantén al menos $300 en efectivo (billetes chicos) para emergencias médicas o mecánicas.</p></Card>
+       </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-20 md:pb-0 flex flex-col md:flex-row">
+      {showSettings && renderSettingsModal()}
+      
+      <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 h-screen sticky top-0 z-20">
+        <div className="p-6"><h1 className="text-2xl font-bold text-indigo-700 flex items-center gap-2"><PieChart className="fill-indigo-700" /> FinanzaPro <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1 rounded">PLUS</span></h1></div>
+        <nav className="flex-1 px-4 space-y-2">
+          <button onClick={() => setActiveTab('dashboard')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'dashboard' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-500 hover:bg-slate-50'}`}><PieChart className="w-5 h-5" /> Resumen</button>
+          <button onClick={() => setActiveTab('transactions')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'transactions' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-500 hover:bg-slate-50'}`}><Wallet className="w-5 h-5" /> Transacciones</button>
+          <button onClick={() => setActiveTab('investments')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'investments' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-500 hover:bg-slate-50'}`}><TrendingUp className="w-5 h-5" /> Inversiones</button>
+          <button onClick={() => setActiveTab('advisor')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'advisor' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-slate-500 hover:bg-slate-50'}`}><Lightbulb className="w-5 h-5" /> Consejos</button>
+          <div className="pt-4 mt-4 border-t border-slate-100">
+             <button onClick={() => setShowSettings(true)} className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-indigo-600"><Settings className="w-5 h-5" /> Configuración</button>
+          </div>
+        </nav>
+      </aside>
+
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen relative">
+        <header className="flex justify-between items-center mb-6 md:hidden">
+          <h1 className="text-xl font-bold text-indigo-700 flex items-center gap-2"><PieChart className="fill-indigo-700" /> FinanzaPro</h1>
+          <button onClick={() => setShowSettings(true)} className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg"><Settings className="w-6 h-6" /></button>
+        </header>
+
+        {activeTab === 'dashboard' && renderDashboard()}
+        {activeTab === 'transactions' && renderTransactions()}
+        {activeTab === 'investments' && <InvestmentsView />}
+        {activeTab === 'advisor' && renderAdvisor()}
+      </main>
+
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-2 flex justify-around z-50 shadow-lg">
+        <button onClick={() => setActiveTab('dashboard')} className={`p-2 rounded-lg ${activeTab === 'dashboard' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-400'}`}><PieChart className="w-6 h-6" /></button>
+        <button onClick={() => setActiveTab('transactions')} className={`p-2 rounded-lg ${activeTab === 'transactions' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-400'}`}><Wallet className="w-6 h-6" /></button>
+        <button onClick={() => setActiveTab('investments')} className={`p-2 rounded-lg ${activeTab === 'investments' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-400'}`}><TrendingUp className="w-6 h-6" /></button>
+        <button onClick={() => setActiveTab('advisor')} className={`p-2 rounded-lg ${activeTab === 'advisor' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-400'}`}><Lightbulb className="w-6 h-6" /></button>
+      </div>
+    </div>
+  );
+}
